@@ -1,3 +1,53 @@
 # busybar
 
-Placeholder. The foreman replaces this with a README written from the product idea.
+A place to hack on a [BUSY Bar](https://busy.app/): the desk device that shows a status and runs focus timers. This repository is for experiments against that hardware, not a copy of the official firmware or the BUSY app.
+
+The bar speaks HTTP. Plug it into a computer and you can read its status, draw on the displays, and drive timers from your own scripts.
+
+## Connect it to a desktop
+
+Official setup: [Set up via PC](https://docs.busy.app/bar/basics/setup-on-pc). Short version:
+
+1. Plug a USB-C cable into the port on the bottom of the bar and into the computer. That link is a virtual Ethernet adapter.
+2. Over USB the address is always `10.0.4.20`. No token is required on that link.
+3. Open [http://10.0.4.20](http://10.0.4.20) for the local web UI (Wi-Fi, firmware, account, brightness, volume).
+4. Check that the API answers:
+
+```bash
+curl -fsS http://10.0.4.20/api/status/system
+curl -fsS http://10.0.4.20/api/status/firmware
+```
+
+Interactive docs for the firmware on the device: [http://10.0.4.20/docs](http://10.0.4.20/docs).
+
+If the page does not load, restart the bar by holding **Start/Pause** and **Back** for 3 seconds. A hard reboot is holding **Back** for about 20 seconds. Allow the browser to reach the local network.
+
+Wi-Fi on the bar is 2.4 GHz only. LAN and internet API calls need a password or a BUSY account token. USB does not. Do not commit Wi-Fi passwords or API tokens.
+
+## Start hacking
+
+Development map: [BUSY Bar development](https://docs.busy.app/bar/dev).
+
+| Path | What it is |
+| --- | --- |
+| USB HTTP API | `http://10.0.4.20/api` — control from any language, no auth |
+| On-device reference | `http://10.0.4.20/docs` and `http://10.0.4.20/openapi.yaml` |
+| Public reference | [api.busy.app/busybar/docs](https://api.busy.app/busybar/docs) |
+| Python | [`busylib`](https://pypi.org/project/busylib/) |
+| TypeScript | [`@busy-app/busy-lib`](https://go.busy.app/typescript-library) |
+| Apps on the device | [JS apps](https://docs.busy.app/bar/dev/js-apps) |
+| Firmware | [busy-app/busybar-firmware](https://github.com/busy-app/busybar-firmware) |
+
+USB base URL is `http://10.0.4.20/api`. Over Wi-Fi it is `http://<bar-ip>/api` with an `X-API-Token` header, and only after HTTP API access is turned on in the Network tab. Over the internet it is `https://api.busy.app/busybar` with `Authorization: Bearer <token>`.
+
+A first useful call, once the cable is in:
+
+```bash
+curl -fsS http://10.0.4.20/api/status/firmware
+```
+
+## Docs
+
+- [BUSY Bar documentation](https://docs.busy.app/)
+- [First start](https://docs.busy.app/bar/basics/first-start)
+- [HTTP API](https://docs.busy.app/bar/dev/http-api)
