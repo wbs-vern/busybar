@@ -35,6 +35,14 @@ BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 say.py "hello"
 
 Put the password only in that shell. Do not commit it. Text longer than about eight characters scrolls. The front panel is 72×16.
 
+Show the battery percent on that same screen:
+
+```bash
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 battery.py
+```
+
+`battery.py` only reads power status and draws it. It does not install firmware. `--watch 30` redraws every 30 seconds until you stop it.
+
 Needs Python 3. No packages.
 
 ## Connect it to a desktop
