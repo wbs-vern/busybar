@@ -21,6 +21,20 @@ python3 check.py
 
 `check.py` only reads status over USB at `http://10.0.4.20`. It does not install firmware. If the battery is under 40%, it says the update is blocked and stops.
 
+Show custom text on the front screen:
+
+```bash
+python3 say.py "hello"
+```
+
+The bar is on Wi-Fi instead of USB:
+
+```bash
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 say.py "hello"
+```
+
+Put the password only in that shell. Do not commit it. Text longer than about eight characters scrolls. The front panel is 72×16.
+
 Needs Python 3. No packages.
 
 ## Connect it to a desktop
