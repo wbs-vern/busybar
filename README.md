@@ -2,7 +2,26 @@
 
 A place to hack on a [BUSY Bar](https://busy.app/): the desk device that shows a status and runs focus timers. This repository is for experiments against that hardware, not a copy of the official firmware or the BUSY app.
 
-The bar speaks HTTP. Plug it into a computer and you can read its status, draw on the displays, and drive timers from your own scripts.
+The bar speaks HTTP. Plug it into your desktop and run the scripts in this repo there. The agent host is a VM and cannot see the bar.
+
+## Run it on your desktop
+
+```bash
+git clone git@github.com-wbs:wbs-vern/busybar.git
+cd busybar
+python3 check.py
+```
+
+Already cloned:
+
+```bash
+git pull
+python3 check.py
+```
+
+`check.py` only reads status over USB at `http://10.0.4.20`. It does not install firmware. If the battery is under 40%, it says the update is blocked and stops.
+
+Needs Python 3. No packages.
 
 ## Connect it to a desktop
 
@@ -40,11 +59,7 @@ Development map: [BUSY Bar development](https://docs.busy.app/bar/dev).
 
 USB base URL is `http://10.0.4.20/api`. Over Wi-Fi it is `http://<bar-ip>/api` with an `X-API-Token` header, and only after HTTP API access is turned on in the Network tab. Over the internet it is `https://api.busy.app/busybar` with `Authorization: Bearer <token>`.
 
-A first useful call, once the cable is in:
-
-```bash
-curl -fsS http://10.0.4.20/api/status/firmware
-```
+Once `check.py` can see the bar, the same USB link is where later scripts go. Do not start a firmware update below 40% battery.
 
 ## Docs
 
