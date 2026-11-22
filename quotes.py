@@ -153,10 +153,24 @@ def request(
         return exc.code, exc.read().decode("utf-8", errors="replace")
 
 
-def quote_for(now: datetime) -> str:
+def load_lines(path: str) -> tuple[str, ...]:
+    """Read one quote per line. Blank lines and # comments are skipped."""
+    lines: list[str] = []
+    with open(path, encoding="utf-8") as handle:
+        for raw in handle:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            lines.append(line)
+    if not lines:
+        raise RuntimeError(f"No quotes in {path}")
+    return tuple(lines)
+
+
+def quote_for(now: datetime, lines: tuple[str, ...]) -> str:
     local = now.astimezone()
     slot = local.toordinal() * 24 + local.hour
-    return QUOTES[slot % len(QUOTES)]
+    return lines[slot % len(lines)]
 
 
 def next_hour(now: datetime) -> datetime:
@@ -256,6 +270,10 @@ def main() -> int:
         description="Show an inspirational quote in the large font. Changes each local hour."
     )
     parser.add_argument(
+        "--file",
+        help="Use quotes from a text file, one line each. Stays on your machine.",
+    )
+    parser.add_argument(
         "--once",
         action="store_true",
         help="Draw the first page of the current hour's quote and exit.",
@@ -268,6 +286,7 @@ def main() -> int:
     args = parser.parse_args()
     host = args.host.strip()
     token = os.environ.get("BUSYBAR_TOKEN") or None
+    lines = load_lines(args.file) if args.file else QUOTES
     try:
         note = stop_session(host, token)
         for name in (
@@ -282,7 +301,7 @@ def main() -> int:
             print(note)
         while True:
             now = datetime.now().astimezone()
-            text = quote_for(now)
+            text = quote_for(now, lines)
             pages = pages_for(text)
             nxt = next_hour(now)
             print(f"{now:%H:%M}  {text}")

@@ -80,6 +80,12 @@ Show a short quote in the large font, the biggest face that still fits the front
 BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py
 ```
 
+Use your own lines instead. Put one quote per line in a file that stays on your machine. Blank lines and lines starting with `#` are skipped.
+
+```bash
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py --file my-lines.txt
+```
+
 Needs Python 3.
 
 ## Connect it to a desktop
