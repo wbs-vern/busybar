@@ -67,6 +67,13 @@ BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 freetime.py on
 BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 freetime.py off
 ```
 
+Show Tinkering until you clear it. The word is centered, with a gear on the left and a screwdriver on the right.
+
+```bash
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 tinkering.py on
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 tinkering.py off
+```
+
 Needs Python 3.
 
 ## Connect it to a desktop

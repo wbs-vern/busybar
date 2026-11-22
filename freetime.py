@@ -161,7 +161,7 @@ def main() -> int:
             print("Free Time cleared.")
             return 0
         note = stop_session(host, token)
-        for name in ("busybar-say", "busybar-gym", APP_NAME):
+        for name in ("busybar-say", "busybar-gym", "busybar-tinkering", APP_NAME):
             clear_app(host, token, name)
         draw(host, token)
         print("Free Time is up. Sun on the left, star on the right.")
