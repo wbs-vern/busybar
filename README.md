@@ -43,6 +43,16 @@ BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 battery.py
 
 `battery.py` only reads power status and draws it. It does not install firmware. `--watch 30` redraws every 30 seconds until you stop it.
 
+Start and stop a BUSY session from the desktop. This uses the bar's own busy theme, the red BUSY wordmark, for that session. It does not press the buttons.
+
+```bash
+python3 -m pip install busylib
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 busy.py on
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 busy.py off
+```
+
+`status`, `pause`, and `resume` are there too. `on` runs whatever timer the BUSY card is set to.
+
 Needs Python 3. No packages.
 
 ## Connect it to a desktop
