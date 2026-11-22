@@ -74,17 +74,17 @@ BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 tinkering.py on
 BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 tinkering.py off
 ```
 
-Scroll a short quote in the large font. Leave it running and the line changes at the top of each hour. `--speed` is pixels per minute. The default is 240. Use 0 to hold the line still. `--once` draws the current hour and exits.
+Scroll a short quote in the large font. Leave it running and the line changes on a timer. `--minutes` is how often. The default is 60. `--speed` is pixels per minute. The default is 240. Use 0 to hold the line still. `--once` draws one quote and exits.
 
 ```bash
 BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py
-BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py --speed 120
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py --speed 120 --minutes 15
 ```
 
-Use your own lines instead. Put one quote per line in a file that stays on your machine. Blank lines and lines starting with `#` are skipped. Each hour it picks a line at random, and it will not repeat the line it just showed when the file has another.
+Use your own lines instead. Put one quote per line. Blank lines and lines starting with `#` are skipped. Pass one file or several. They are pooled, and each turn picks a line at random. It will not repeat the line it just showed when another exists.
 
 ```bash
-BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py --file my-lines.txt
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py --file my-lines.txt other-lines.txt --minutes 10
 ```
 
 Needs Python 3.

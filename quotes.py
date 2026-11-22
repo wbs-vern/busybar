@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Show one short quote on the front panel, changing at each local hour.
+"""Show one short quote on the front panel.
 
-The line uses the large face and scrolls across the panel. It changes at
-each local hour.
+The line uses the large face and scrolls. It changes on a timer. The default
+is every 60 minutes.
 """
 
 from __future__ import annotations
@@ -97,9 +97,20 @@ def load_lines(path: str) -> tuple[str, ...]:
     return tuple(lines)
 
 
-def quote_for(now: datetime, lines: tuple[str, ...]) -> str:
+def load_files(paths: list[str]) -> tuple[str, ...]:
+    lines: list[str] = []
+    for path in paths:
+        lines.extend(load_lines(path))
+    return tuple(lines)
+
+
+def quote_for(now: datetime, lines: tuple[str, ...], minutes: int) -> str:
     local = now.astimezone()
-    slot = local.toordinal() * 24 + local.hour
+    minute_of_day = local.hour * 60 + local.minute
+    if minutes == 60:
+        slot = local.toordinal() * 24 + local.hour
+    else:
+        slot = local.toordinal() * (24 * 60) + minute_of_day // minutes
     return lines[slot % len(lines)]
 
 
@@ -111,9 +122,11 @@ def pick_random(lines: tuple[str, ...], previous: str | None) -> str:
     return random.choice(others or lines)
 
 
-def next_hour(now: datetime) -> datetime:
-    local = now.astimezone().replace(minute=0, second=0, microsecond=0)
-    return local + timedelta(hours=1)
+def next_rotation(now: datetime, minutes: int) -> datetime:
+    local = now.astimezone().replace(second=0, microsecond=0)
+    minute_of_day = local.hour * 60 + local.minute
+    step = minutes - (minute_of_day % minutes)
+    return local + timedelta(minutes=step)
 
 
 def element(text: str, scroll_rate: int) -> dict:
@@ -192,11 +205,19 @@ def show(host: str, token: str | None, text: str, scroll_rate: int) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Scroll an inspirational quote in the large font. Changes each local hour."
+        description="Scroll an inspirational quote in the large font."
     )
     parser.add_argument(
         "--file",
-        help="Use quotes from a text file, one line each, chosen at random. Stays on your machine.",
+        nargs="+",
+        metavar="FILE",
+        help="Quote files, one line each, pooled and chosen at random. Stay on your machine.",
+    )
+    parser.add_argument(
+        "--minutes",
+        type=int,
+        default=60,
+        help="Minutes between quotes. Default is 60.",
     )
     parser.add_argument(
         "--speed",
@@ -207,7 +228,7 @@ def main() -> int:
     parser.add_argument(
         "--once",
         action="store_true",
-        help="Draw the current hour's quote and exit.",
+        help="Draw one quote and exit.",
     )
     parser.add_argument(
         "--host",
@@ -220,7 +241,10 @@ def main() -> int:
     if args.speed < 0:
         print("Speed must be 0 or more pixels per minute.")
         return 1
-    lines = load_lines(args.file) if args.file else QUOTES
+    if args.minutes < 1:
+        print("Minutes must be 1 or more.")
+        return 1
+    lines = load_files(args.file) if args.file else QUOTES
     try:
         note = stop_session(host, token)
         for name in (
@@ -236,14 +260,21 @@ def main() -> int:
         previous = None
         while True:
             now = datetime.now().astimezone()
-            text = pick_random(lines, previous) if args.file else quote_for(now, lines)
+            text = (
+                pick_random(lines, previous)
+                if args.file
+                else quote_for(now, lines, args.minutes)
+            )
             previous = text
-            nxt = next_hour(now)
+            nxt = next_rotation(now, args.minutes)
             show(host, token, text, args.speed)
             print(f"{now:%H:%M}  {text}  ({args.speed} px/min)")
             if args.once:
                 return 0
-            print(f"Next quote at {nxt:%H:%M}. Leave this running. Ctrl-C stops it.")
+            print(
+                f"Next quote at {nxt:%H:%M}, every {args.minutes} min. "
+                "Leave this running. Ctrl-C stops it."
+            )
             time.sleep(max(1.0, (nxt - now).total_seconds()))
     except KeyboardInterrupt:
         print("\nStopped. The last quote stays on the screen.")
