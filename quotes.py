@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Show one short quote on the front panel, changing at each local hour."""
+"""Show one short quote on the front panel, changing at each local hour.
+
+The line uses the large face and sits still. A quote that is wider than the
+panel steps through short pages until the hour changes.
+"""
 
 from __future__ import annotations
 
@@ -18,9 +22,80 @@ APP_NAME = "busybar-quotes"
 TIMEOUT_SECONDS = 8
 FRONT_WIDTH = 72
 FRONT_HEIGHT = 16
-# Pixels per minute. Slow enough to read in the tiny font.
-SCROLL_RATE = 360
+# Seconds a page stays up before the next fragment of the same quote.
+PAGE_SECONDS = 5
 INK = "#FFFFFFFF"
+# Pixel advances for the large face (busy_regular_9). Unknown glyphs use 8.
+ADVANCES = {
+    " ": 6,
+    "'": 2,
+    ",": 3,
+    "-": 4,
+    ".": 4,
+    "0": 7,
+    "1": 5,
+    "2": 7,
+    "3": 7,
+    "4": 7,
+    "5": 7,
+    "6": 7,
+    "7": 7,
+    "8": 7,
+    "9": 7,
+    "?": 6,
+    "A": 8,
+    "B": 7,
+    "C": 7,
+    "D": 8,
+    "E": 7,
+    "F": 7,
+    "G": 8,
+    "H": 8,
+    "I": 4,
+    "J": 7,
+    "K": 7,
+    "L": 7,
+    "M": 10,
+    "N": 8,
+    "O": 8,
+    "P": 7,
+    "Q": 8,
+    "R": 7,
+    "S": 7,
+    "T": 8,
+    "U": 8,
+    "V": 8,
+    "W": 10,
+    "X": 8,
+    "Y": 8,
+    "Z": 7,
+    "a": 6,
+    "b": 6,
+    "c": 6,
+    "d": 6,
+    "e": 6,
+    "f": 5,
+    "g": 6,
+    "h": 6,
+    "i": 4,
+    "j": 4,
+    "k": 6,
+    "l": 4,
+    "m": 8,
+    "n": 6,
+    "o": 6,
+    "p": 6,
+    "q": 6,
+    "r": 5,
+    "s": 6,
+    "t": 5,
+    "u": 6,
+    "v": 6,
+    "w": 10,
+    "x": 6,
+    "y": 6,
+    "z": 6,
+}
 
 # Original lines, short enough to scroll across a 72x16 panel.
 QUOTES = (
@@ -89,20 +164,39 @@ def next_hour(now: datetime) -> datetime:
     return local + timedelta(hours=1)
 
 
+def text_width(text: str) -> int:
+    return sum(ADVANCES.get(char, 8) for char in text)
+
+
+def pages_for(text: str) -> list[str]:
+    """Break a quote into centered lines that fit the large face."""
+    pages: list[str] = []
+    line = ""
+    for word in text.split():
+        trial = word if not line else f"{line} {word}"
+        if text_width(trial) <= FRONT_WIDTH:
+            line = trial
+            continue
+        if line:
+            pages.append(line)
+        line = word
+    if line:
+        pages.append(line)
+    return pages or [text]
+
+
 def element(text: str) -> dict:
-    # tiny is the smallest face. A sentence will not sit still on 72 pixels,
-    # so it scrolls from the left edge instead of using a centered width box.
+    # large is the biggest face whose line still fits the 16px panel.
+    # No width box: align=center uses x and y as the middle of the glyphs.
     return {
         "id": "quote",
         "type": "text",
         "display": "front",
-        "x": 0,
+        "x": FRONT_WIDTH // 2,
         "y": FRONT_HEIGHT // 2,
         "text": text,
-        "font": "tiny",
-        "align": "mid_left",
-        "width": FRONT_WIDTH,
-        "scroll_rate": SCROLL_RATE,
+        "font": "large",
+        "align": "center",
         "color": INK,
     }
 
@@ -153,20 +247,18 @@ def clear_app(host: str, token: str | None, name: str) -> None:
     request(host, token, "DELETE", "/api/display/draw", params={"application_name": name})
 
 
-def show(host: str, token: str | None, now: datetime) -> str:
-    text = quote_for(now)
+def show(host: str, token: str | None, text: str) -> None:
     draw(host, token, text)
-    return text
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Scroll an inspirational quote. Changes at the top of each local hour."
+        description="Show an inspirational quote in the large font. Changes each local hour."
     )
     parser.add_argument(
         "--once",
         action="store_true",
-        help="Draw the current hour's quote and exit.",
+        help="Draw the first page of the current hour's quote and exit.",
     )
     parser.add_argument(
         "--host",
@@ -190,13 +282,25 @@ def main() -> int:
             print(note)
         while True:
             now = datetime.now().astimezone()
-            text = show(host, token, now)
+            text = quote_for(now)
+            pages = pages_for(text)
             nxt = next_hour(now)
             print(f"{now:%H:%M}  {text}")
+            print("Pages: " + " | ".join(pages))
             if args.once:
+                show(host, token, pages[0])
                 return 0
             print(f"Next quote at {nxt:%H:%M}. Leave this running. Ctrl-C stops it.")
-            time.sleep(max(1.0, (nxt - now).total_seconds()))
+            for page in pages:
+                now = datetime.now().astimezone()
+                if now >= nxt:
+                    break
+                show(host, token, page)
+                remaining = (nxt - now).total_seconds()
+                if len(pages) == 1:
+                    time.sleep(max(1.0, remaining))
+                    break
+                time.sleep(max(1.0, min(PAGE_SECONDS, remaining)))
     except KeyboardInterrupt:
         print("\nStopped. The last quote stays on the screen.")
         return 0
