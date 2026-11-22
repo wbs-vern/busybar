@@ -158,13 +158,14 @@ def main() -> int:
             print("Gym sign cleared.")
             return 0
         note = stop_session(host, token)
-        request(
-            host,
-            token,
-            "DELETE",
-            "/api/display/draw",
-            params={"application_name": "busybar-say"},
-        )
+        for name in ("busybar-say", "busybar-freetime"):
+            request(
+                host,
+                token,
+                "DELETE",
+                "/api/display/draw",
+                params={"application_name": name},
+            )
         clear(host, token)
         draw(host, token)
         print("Gym sign is up. GYM on the front, barbells on either side.")

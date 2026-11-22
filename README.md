@@ -60,6 +60,13 @@ BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 gym.py on
 BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 gym.py off
 ```
 
+Show Free Time until you clear it. The words are centered. A sun sits on the left and a star on the right.
+
+```bash
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 freetime.py on
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 freetime.py off
+```
+
 Needs Python 3.
 
 ## Connect it to a desktop
