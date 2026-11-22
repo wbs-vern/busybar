@@ -15,6 +15,10 @@ import urllib.request
 DEFAULT_HOST = "10.0.4.20"
 APP_NAME = "busybar-gym"
 TIMEOUT_SECONDS = 8
+# Front LED panel. align=center uses x,y as the anchor from the top left,
+# so the middle of the word is half the panel, not a hand-tuned pixel.
+FRONT_WIDTH = 72
+FRONT_HEIGHT = 16
 
 RED = "#D00000FF"
 RED_HOT = "#FF3B30FF"
@@ -65,24 +69,23 @@ def plate(element_id: str, x: int, y: int, width: int, height: int, color: str) 
 
 
 def barbell() -> list[dict]:
-    # 72x16 front panel. A short barbell on each side, GYM in the middle.
+    # Short barbell on each side. The right one is measured from the panel edge.
     return [
         plate("plate-l-out", 0, 1, 4, 14, RED),
         plate("plate-l-in", 5, 3, 3, 10, RED_HOT),
         plate("bar-l", 8, 7, 6, 2, STEEL),
-        plate("bar-r", 58, 7, 6, 2, STEEL),
-        plate("plate-r-in", 64, 3, 3, 10, RED_HOT),
-        plate("plate-r-out", 68, 1, 4, 14, RED),
+        plate("bar-r", FRONT_WIDTH - 14, 7, 6, 2, STEEL),
+        plate("plate-r-in", FRONT_WIDTH - 8, 3, 3, 10, RED_HOT),
+        plate("plate-r-out", FRONT_WIDTH - 4, 1, 4, 14, RED),
         {
             "id": "label",
             "type": "text",
             "display": "front",
-            "x": 45,
-            "y": 8,
+            "x": FRONT_WIDTH // 2,
+            "y": FRONT_HEIGHT // 2,
             "text": "GYM",
             "font": "large",
             "align": "center",
-            "width": 44,
             "color": INK,
         },
     ]
