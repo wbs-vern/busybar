@@ -19,7 +19,6 @@ TIMEOUT_SECONDS = 8
 RED = "#D00000FF"
 RED_HOT = "#FF3B30FF"
 STEEL = "#F2F2F2FF"
-COLLAR = "#B0B0B0FF"
 INK = "#FFFFFFFF"
 
 
@@ -66,25 +65,24 @@ def plate(element_id: str, x: int, y: int, width: int, height: int, color: str) 
 
 
 def barbell() -> list[dict]:
-    # 72x16 front panel. Plates, collars, then the bar on top of the collars.
+    # 72x16 front panel. A short barbell on each side, GYM in the middle.
     return [
-        plate("plate-l-out", 1, 1, 6, 14, RED),
-        plate("plate-l-in", 8, 3, 4, 10, RED_HOT),
-        plate("collar-l", 13, 5, 3, 6, COLLAR),
-        plate("plate-r-out", 65, 1, 6, 14, RED),
-        plate("plate-r-in", 60, 3, 4, 10, RED_HOT),
-        plate("collar-r", 56, 5, 3, 6, COLLAR),
-        plate("bar", 16, 7, 40, 2, STEEL),
+        plate("plate-l-out", 0, 1, 4, 14, RED),
+        plate("plate-l-in", 5, 3, 3, 10, RED_HOT),
+        plate("bar-l", 8, 7, 8, 2, STEEL),
+        plate("bar-r", 56, 7, 8, 2, STEEL),
+        plate("plate-r-in", 64, 3, 3, 10, RED_HOT),
+        plate("plate-r-out", 68, 1, 4, 14, RED),
         {
             "id": "label",
             "type": "text",
-            "display": "back",
-            "x": 0,
-            "y": 28,
+            "display": "front",
+            "x": 18,
+            "y": 7,
             "text": "GYM",
-            "font": "extra_large",
+            "font": "large",
             "align": "center",
-            "width": 160,
+            "width": 36,
             "color": INK,
         },
     ]
@@ -166,7 +164,7 @@ def main() -> int:
         )
         clear(host, token)
         draw(host, token)
-        print("Gym sign is up. Red barbell on the front, GYM on the back.")
+        print("Gym sign is up. GYM on the front, barbells on either side.")
         print("It stays until: python3 gym.py off")
         if note:
             print(note)

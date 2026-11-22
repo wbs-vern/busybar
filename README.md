@@ -53,7 +53,7 @@ BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 busy.py off
 
 `status`, `pause`, and `resume` are there too. `on` runs whatever timer the BUSY card is set to. That command needs `busylib`. The others do not.
 
-Show a gym sign until you clear it. The front screen gets a red barbell. The back screen says GYM. A running BUSY session is stopped first, because its theme would cover the drawing.
+Show a gym sign until you clear it. The front screen says GYM with a barbell on each side. A running BUSY session is stopped first, because its theme would cover the drawing.
 
 ```bash
 BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 gym.py on
