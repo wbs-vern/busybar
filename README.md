@@ -74,10 +74,11 @@ BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 tinkering.py on
 BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 tinkering.py off
 ```
 
-Scroll a short quote in the large font. Leave it running and the line changes at the top of each hour. `--once` draws the current hour and exits.
+Scroll a short quote in the large font. Leave it running and the line changes at the top of each hour. `--speed` is pixels per minute. The default is 240. Use 0 to hold the line still. `--once` draws the current hour and exits.
 
 ```bash
 BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py --speed 120
 ```
 
 Use your own lines instead. Put one quote per line in a file that stays on your machine. Blank lines and lines starting with `#` are skipped.

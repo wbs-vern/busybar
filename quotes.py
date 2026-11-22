@@ -107,7 +107,7 @@ def next_hour(now: datetime) -> datetime:
     return local + timedelta(hours=1)
 
 
-def element(text: str) -> dict:
+def element(text: str, scroll_rate: int) -> dict:
     # large face, clipped to the panel. scroll_rate is pixels per minute.
     # align=mid_left: x and y are the left edge and the vertical middle.
     return {
@@ -120,13 +120,17 @@ def element(text: str) -> dict:
         "font": "large",
         "align": "mid_left",
         "width": FRONT_WIDTH,
-        "scroll_rate": SCROLL_RATE,
+        "scroll_rate": scroll_rate,
         "color": INK,
     }
 
 
-def payload(text: str) -> dict:
-    return {"application_name": APP_NAME, "priority": 100, "elements": [element(text)]}
+def payload(text: str, scroll_rate: int) -> dict:
+    return {
+        "application_name": APP_NAME,
+        "priority": 100,
+        "elements": [element(text, scroll_rate)],
+    }
 
 
 def stop_session(host: str, token: str | None) -> str | None:
@@ -158,8 +162,10 @@ def stop_session(host: str, token: str | None) -> str | None:
     return "Stopped the BUSY session so the quote stays visible."
 
 
-def draw(host: str, token: str | None, text: str) -> None:
-    status, body = request(host, token, "POST", "/api/display/draw", payload(text))
+def draw(host: str, token: str | None, text: str, scroll_rate: int) -> None:
+    status, body = request(
+        host, token, "POST", "/api/display/draw", payload(text, scroll_rate)
+    )
     if status >= 400:
         detail = body.strip()
         if status == 403 and not token:
@@ -171,8 +177,8 @@ def clear_app(host: str, token: str | None, name: str) -> None:
     request(host, token, "DELETE", "/api/display/draw", params={"application_name": name})
 
 
-def show(host: str, token: str | None, text: str) -> None:
-    draw(host, token, text)
+def show(host: str, token: str | None, text: str, scroll_rate: int) -> None:
+    draw(host, token, text, scroll_rate)
 
 
 def main() -> int:
@@ -182,6 +188,12 @@ def main() -> int:
     parser.add_argument(
         "--file",
         help="Use quotes from a text file, one line each. Stays on your machine.",
+    )
+    parser.add_argument(
+        "--speed",
+        type=int,
+        default=SCROLL_RATE,
+        help=f"Scroll speed in pixels per minute. Default is {SCROLL_RATE}. Use 0 to hold still.",
     )
     parser.add_argument(
         "--once",
@@ -196,6 +208,9 @@ def main() -> int:
     args = parser.parse_args()
     host = args.host.strip()
     token = os.environ.get("BUSYBAR_TOKEN") or None
+    if args.speed < 0:
+        print("Speed must be 0 or more pixels per minute.")
+        return 1
     lines = load_lines(args.file) if args.file else QUOTES
     try:
         note = stop_session(host, token)
@@ -213,8 +228,8 @@ def main() -> int:
             now = datetime.now().astimezone()
             text = quote_for(now, lines)
             nxt = next_hour(now)
-            show(host, token, text)
-            print(f"{now:%H:%M}  {text}")
+            show(host, token, text, args.speed)
+            print(f"{now:%H:%M}  {text}  ({args.speed} px/min)")
             if args.once:
                 return 0
             print(f"Next quote at {nxt:%H:%M}. Leave this running. Ctrl-C stops it.")
