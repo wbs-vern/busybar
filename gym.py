@@ -77,7 +77,7 @@ def barbell() -> list[dict]:
             "id": "label",
             "type": "text",
             "display": "front",
-            "x": 42,
+            "x": 45,
             "y": 8,
             "text": "GYM",
             "font": "large",
