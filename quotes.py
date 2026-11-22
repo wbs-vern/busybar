@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import sys
 import time
 import urllib.error
@@ -102,6 +103,14 @@ def quote_for(now: datetime, lines: tuple[str, ...]) -> str:
     return lines[slot % len(lines)]
 
 
+def pick_random(lines: tuple[str, ...], previous: str | None) -> str:
+    """Choose a line, skipping the one just shown when another exists."""
+    if previous is None or len(lines) == 1:
+        return random.choice(lines)
+    others = [line for line in lines if line != previous]
+    return random.choice(others or lines)
+
+
 def next_hour(now: datetime) -> datetime:
     local = now.astimezone().replace(minute=0, second=0, microsecond=0)
     return local + timedelta(hours=1)
@@ -187,7 +196,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--file",
-        help="Use quotes from a text file, one line each. Stays on your machine.",
+        help="Use quotes from a text file, one line each, chosen at random. Stays on your machine.",
     )
     parser.add_argument(
         "--speed",
@@ -224,9 +233,11 @@ def main() -> int:
             clear_app(host, token, name)
         if note:
             print(note)
+        previous = None
         while True:
             now = datetime.now().astimezone()
-            text = quote_for(now, lines)
+            text = pick_random(lines, previous) if args.file else quote_for(now, lines)
+            previous = text
             nxt = next_hour(now)
             show(host, token, text, args.speed)
             print(f"{now:%H:%M}  {text}  ({args.speed} px/min)")

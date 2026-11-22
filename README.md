@@ -81,7 +81,7 @@ BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py
 BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py --speed 120
 ```
 
-Use your own lines instead. Put one quote per line in a file that stays on your machine. Blank lines and lines starting with `#` are skipped.
+Use your own lines instead. Put one quote per line in a file that stays on your machine. Blank lines and lines starting with `#` are skipped. Each hour it picks a line at random, and it will not repeat the line it just showed when the file has another.
 
 ```bash
 BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py --file my-lines.txt
