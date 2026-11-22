@@ -74,6 +74,12 @@ BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 tinkering.py on
 BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 tinkering.py off
 ```
 
+Scroll a short quote in the tiny font, the smallest face on the panel. Leave it running and the line changes at the top of each hour. `--once` draws the current hour and exits.
+
+```bash
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py
+```
+
 Needs Python 3.
 
 ## Connect it to a desktop

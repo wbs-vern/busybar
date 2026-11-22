@@ -162,7 +162,7 @@ def main() -> int:
             print("Tinkering cleared.")
             return 0
         note = stop_session(host, token)
-        for name in ("busybar-say", "busybar-gym", "busybar-freetime", APP_NAME):
+        for name in ("busybar-say", "busybar-gym", "busybar-freetime", "busybar-quotes", APP_NAME):
             clear_app(host, token, name)
         draw(host, token)
         print("Tinkering is up. Gear on the left, screwdriver on the right.")

@@ -158,7 +158,7 @@ def main() -> int:
             print("Gym sign cleared.")
             return 0
         note = stop_session(host, token)
-        for name in ("busybar-say", "busybar-freetime", "busybar-tinkering"):
+        for name in ("busybar-say", "busybar-freetime", "busybar-tinkering", "busybar-quotes"):
             request(
                 host,
                 token,
