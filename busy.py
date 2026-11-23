@@ -5,17 +5,15 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import os
 import sys
 
-DEFAULT_HOST = "10.0.4.20"
+from bar_config import load_bar
+
 THEME = "busy"
 
 
-def connection() -> tuple[str, str | None]:
-    host = os.environ.get("BUSYBAR_HOST", DEFAULT_HOST).strip()
-    token = os.environ.get("BUSYBAR_TOKEN") or None
-    return host, token
+def connection() -> tuple[str, str]:
+    return load_bar()
 
 
 async def run(action: str) -> int:

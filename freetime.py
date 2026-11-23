@@ -5,14 +5,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
-DEFAULT_HOST = "10.0.4.20"
+from bar_config import load_bar
+
 APP_NAME = "busybar-freetime"
 TIMEOUT_SECONDS = 8
 # align=center: x and y are the anchor from the top left of the front panel.
@@ -149,12 +149,14 @@ def main() -> int:
     parser.add_argument("action", choices=["on", "off"])
     parser.add_argument(
         "--host",
-        default=os.environ.get("BUSYBAR_HOST", DEFAULT_HOST),
-        help=f"Bar address. USB default is {DEFAULT_HOST}. Env: BUSYBAR_HOST.",
+        help="Bar address. Overrides BUSYBAR_HOST in ~/.config/busybar/api.",
     )
     args = parser.parse_args()
-    host = args.host.strip()
-    token = os.environ.get("BUSYBAR_TOKEN") or None
+    try:
+        host, token = load_bar(args.host)
+    except RuntimeError as exc:
+        print(exc)
+        return 1
     try:
         if args.action == "off":
             clear_app(host, token, APP_NAME)

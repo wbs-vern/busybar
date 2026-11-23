@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import smtplib
 import ssl
 import sys
@@ -19,7 +18,8 @@ import urllib.request
 from email.message import EmailMessage
 from pathlib import Path
 
-DEFAULT_HOST = "10.0.4.20"
+from bar_config import load_bar
+
 DEFAULT_CONFIG = Path.home() / ".config" / "smt2go" / "smtp"
 SMTP_HOST = "mail.smtp2go.com"
 SMTP_PORT = 2525
@@ -175,8 +175,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--host",
-        default=os.environ.get("BUSYBAR_HOST", DEFAULT_HOST),
-        help=f"Bar address. USB default is {DEFAULT_HOST}. Env: BUSYBAR_HOST.",
+        help="Bar address. Overrides BUSYBAR_HOST in ~/.config/busybar/api.",
     )
     parser.add_argument(
         "--minutes",
@@ -205,8 +204,6 @@ def main() -> int:
         help="Send one test email and exit. Does not read the battery.",
     )
     args = parser.parse_args()
-    host = args.host.strip()
-    token = os.environ.get("BUSYBAR_TOKEN") or None
     if args.minutes < 1:
         print("Minutes must be 1 or more.")
         return 1
@@ -224,6 +221,7 @@ def main() -> int:
             )
             print(f"Test email sent to {recipient}.")
             return 0
+        host, token = load_bar(args.host)
         armed = True
         while True:
             charge, state = read_power(host, token)

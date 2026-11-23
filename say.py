@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 
-DEFAULT_HOST = "10.0.4.20"
+from bar_config import load_bar
+
 APP_NAME = "busybar-say"
 FRONT_WIDTH = 72
 TIMEOUT_SECONDS = 8
@@ -77,8 +77,7 @@ def main() -> int:
     parser.add_argument("text", nargs="+", help="Text to show")
     parser.add_argument(
         "--host",
-        default=os.environ.get("BUSYBAR_HOST", DEFAULT_HOST),
-        help=f"Bar address. USB default is {DEFAULT_HOST}. Env: BUSYBAR_HOST.",
+        help="Bar address. Overrides BUSYBAR_HOST in ~/.config/busybar/api.",
     )
     args = parser.parse_args()
     text = " ".join(args.text).strip()
@@ -86,8 +85,11 @@ def main() -> int:
         print("Give some text to show.", file=sys.stderr)
         return 2
 
-    token = os.environ.get("BUSYBAR_TOKEN") or None
-    host = args.host.strip()
+    try:
+        host, token = load_bar(args.host)
+    except RuntimeError as exc:
+        print(exc)
+        return 1
     scrolling = len(text) > 8
 
     try:

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import random
 import subprocess
 import sys
@@ -19,7 +18,8 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta
 
-DEFAULT_HOST = "10.0.4.20"
+from bar_config import load_bar
+
 APP_NAME = "busybar-quotes"
 TIMEOUT_SECONDS = 8
 FRONT_WIDTH = 72
@@ -300,12 +300,14 @@ def main() -> int:
     )
     parser.add_argument(
         "--host",
-        default=os.environ.get("BUSYBAR_HOST", DEFAULT_HOST),
-        help=f"Bar address. USB default is {DEFAULT_HOST}. Env: BUSYBAR_HOST.",
+        help="Bar address. Overrides BUSYBAR_HOST in ~/.config/busybar/api.",
     )
     args = parser.parse_args()
-    host = args.host.strip()
-    token = os.environ.get("BUSYBAR_TOKEN") or None
+    try:
+        host, token = load_bar(args.host)
+    except RuntimeError as exc:
+        print(exc)
+        return 1
     if args.speed < 0:
         print("Speed must be 0 or more pixels per minute.")
         return 1

@@ -8,14 +8,16 @@ import sys
 import urllib.error
 import urllib.request
 
-HOST = "10.0.4.20"
+from bar_config import load_bar
+
 MIN_CHARGE_PERCENT = 40
 TIMEOUT_SECONDS = 4
 
 
-def get_json(path: str) -> dict:
-    url = f"http://{HOST}{path}"
-    request = urllib.request.Request(url, headers={"Accept": "application/json"})
+def get_json(host: str, token: str, path: str) -> dict:
+    url = f"http://{host}{path}"
+    headers = {"Accept": "application/json", "X-API-Token": token}
+    request = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
         payload = json.loads(response.read().decode("utf-8"))
     if not isinstance(payload, dict):
@@ -23,17 +25,17 @@ def get_json(path: str) -> dict:
     return payload
 
 
-def read_status() -> dict:
+def read_status(host: str, token: str) -> dict:
     try:
-        return get_json("/api/status")
+        return get_json(host, token, "/api/status")
     except urllib.error.HTTPError as exc:
         if exc.code != 404:
             raise
-    firmware = get_json("/api/status/firmware")
-    power = get_json("/api/status/power")
+    firmware = get_json(host, token, "/api/status/firmware")
+    power = get_json(host, token, "/api/status/power")
     system: dict = {}
     try:
-        system = get_json("/api/status/system")
+        system = get_json(host, token, "/api/status/system")
     except urllib.error.HTTPError as exc:
         if exc.code != 404:
             raise
@@ -73,21 +75,24 @@ def battery_lines(status: dict) -> list[str]:
 
 def main() -> int:
     try:
-        status = read_status()
+        host, token = load_bar()
+    except RuntimeError as exc:
+        print(exc)
+        return 1
+    try:
+        status = read_status(host, token)
     except TimeoutError:
-        print(f"BUSY Bar did not answer at http://{HOST} within {TIMEOUT_SECONDS}s.")
-        print("Plug the USB-C cable into this computer, then run this again.")
+        print(f"BUSY Bar did not answer at http://{host} within {TIMEOUT_SECONDS}s.")
         return 1
     except urllib.error.URLError as exc:
-        print(f"BUSY Bar is not reachable at http://{HOST}.")
-        print("Plug the USB-C cable into this computer, then run this again.")
+        print(f"BUSY Bar is not reachable at http://{host}.")
         print(f"({exc.reason})")
         return 1
     except (OSError, json.JSONDecodeError, RuntimeError, urllib.error.HTTPError) as exc:
         print(f"BUSY Bar answered, but the status read failed: {exc}")
         return 1
 
-    print(f"Connected: http://{HOST}")
+    print(f"Connected: http://{host}")
     print(firmware_line(status))
     for line in battery_lines(status):
         print(line)
