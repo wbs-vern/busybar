@@ -26,6 +26,18 @@ FRONT_WIDTH = 72
 FRONT_HEIGHT = 16
 # Pixels per minute. Slow enough to read the large face.
 SCROLL_RATE = 240
+DEFAULT_FORTUNES = (
+    "platitudes",
+    "education",
+    "science",
+    "computers",
+    "humorists",
+    "art",
+    "sports",
+    "work",
+    "politics",
+    "tao",
+)
 INK = "#FFFFFFFF"
 
 # Original lines, short enough to scroll across a 72x16 panel.
@@ -127,11 +139,18 @@ def flatten_fortune(raw: str) -> str:
     return " ".join(raw.split())
 
 
-def fortune_text(previous: str | None = None) -> str:
+def fortune_command(categories: list[str] | None) -> list[str]:
+    chosen = tuple(categories) if categories else DEFAULT_FORTUNES
+    if any(not name.strip() for name in chosen):
+        raise RuntimeError("A fortune name cannot be blank.")
+    return ["fortune", *chosen]
+
+
+def fortune_text(categories: list[str] | None, previous: str | None = None) -> str:
     """Run fortune and return one line. Retries once if it repeats."""
     text = ""
     for _ in range(2):
-        text = flatten_fortune(run_fortune())
+        text = flatten_fortune(run_fortune(categories))
         if text and text != previous:
             return text
     if not text:
@@ -139,10 +158,10 @@ def fortune_text(previous: str | None = None) -> str:
     return text
 
 
-def run_fortune() -> str:
+def run_fortune(categories: list[str] | None) -> str:
     try:
         completed = subprocess.run(
-            ["fortune"],
+            fortune_command(categories),
             check=False,
             capture_output=True,
             text=True,
@@ -253,8 +272,14 @@ def main() -> int:
     )
     parser.add_argument(
         "--fortune",
-        action="store_true",
-        help="Show the output of the fortune command. Needs fortune on this machine.",
+        nargs="*",
+        default=None,
+        metavar="NAME",
+        help=(
+            "Show a fortune. With no names, uses "
+            + " ".join(DEFAULT_FORTUNES)
+            + ". Needs fortune on this machine."
+        ),
     )
     parser.add_argument(
         "--minutes",
@@ -287,10 +312,13 @@ def main() -> int:
     if args.minutes < 1:
         print("Minutes must be 1 or more.")
         return 1
-    if args.file and args.fortune:
+    if args.file and args.fortune is not None:
         print("Use either --file or --fortune, not both.")
         return 1
-    lines = () if args.fortune else load_files(args.file) if args.file else QUOTES
+    fortunes = args.fortune if args.fortune else None
+    if args.fortune is not None:
+        print("Fortunes: " + " ".join(fortune_command(fortunes)[1:]))
+    lines = () if args.fortune is not None else load_files(args.file) if args.file else QUOTES
     try:
         note = stop_session(host, token)
         for name in (
@@ -306,8 +334,8 @@ def main() -> int:
         previous = None
         while True:
             now = datetime.now().astimezone()
-            if args.fortune:
-                text = fortune_text(previous)
+            if args.fortune is not None:
+                text = fortune_text(fortunes, previous)
             elif args.file:
                 text = pick_random(lines, previous)
             else:
