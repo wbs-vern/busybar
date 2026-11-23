@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Email when the BUSY Bar battery is at 10% or below. Does not update firmware.
 
-SMTP2GO login is read at runtime from ~/.config/smt2go. The password is not
+SMTP2GO login is read at runtime from ~/.config/smt2go/smtp. The password is not
 stored here and is not printed.
 """
 
@@ -20,7 +20,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 DEFAULT_HOST = "10.0.4.20"
-DEFAULT_CONFIG = Path.home() / ".config" / "smt2go"
+DEFAULT_CONFIG = Path.home() / ".config" / "smt2go" / "smtp"
 SMTP_HOST = "mail.smtp2go.com"
 SMTP_PORT = 2525
 TIMEOUT_SECONDS = 8
@@ -75,28 +75,13 @@ def parse_env(text: str) -> dict[str, str]:
     return values
 
 
-def config_files(path: Path) -> list[Path]:
-    if path.is_file():
-        return [path]
-    if not path.is_dir():
+def load_smtp(path: Path) -> dict[str, str]:
+    if not path.is_file():
         raise RuntimeError(
             f"SMTP config not found at {path}. "
-            "Put SMTP_USERNAME= and SMTP_PASSWORD= in that file, or in a file inside that directory."
+            "Put SMTP_USERNAME= and SMTP_PASSWORD= in that file."
         )
-    files = [
-        child
-        for child in sorted(path.iterdir())
-        if child.is_file() and not child.name.startswith(".")
-    ]
-    if not files:
-        raise RuntimeError(f"No SMTP config file inside {path}.")
-    return files
-
-
-def load_smtp(path: Path) -> dict[str, str]:
-    merged: dict[str, str] = {}
-    for file_path in config_files(path):
-        merged.update(parse_env(file_path.read_text(encoding="utf-8")))
+    merged = parse_env(path.read_text(encoding="utf-8"))
     username = merged.get("SMTP_USERNAME", "")
     password = merged.get("SMTP_PASSWORD", "")
     if not username or not password:
@@ -212,7 +197,7 @@ def main() -> int:
         "--config",
         type=Path,
         default=DEFAULT_CONFIG,
-        help=f"SMTP2GO login file or directory. Default is {DEFAULT_CONFIG}.",
+        help=f"SMTP2GO login file. Default is {DEFAULT_CONFIG}.",
     )
     parser.add_argument(
         "--test",
