@@ -43,6 +43,13 @@ BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 battery.py
 
 `battery.py` only reads power status and draws it. It does not install firmware. `--watch 30` redraws every 30 seconds until you stop it.
 
+Email yourself when the battery is at 10% or below. Leave it running. The default check is every 15 minutes. It sends once, then waits until the battery is above 15% before it can send again. The SMTP2GO username and password stay in `~/.config/smt2go` as `SMTP_USERNAME=` and `SMTP_PASSWORD=`. Put `SMTP_TO=` and `SMTP_FROM=` there too, or pass `--to` and `--from`. `--test` sends one message and does not read the battery.
+
+```bash
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 battery_mail.py --test --to you@example.com
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 battery_mail.py --minutes 15 --to you@example.com
+```
+
 Start and stop a BUSY session from the desktop. This uses the bar's own busy theme, the red BUSY wordmark, for that session. It does not press the buttons.
 
 ```bash
