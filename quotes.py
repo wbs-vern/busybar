@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import random
+import subprocess
 import sys
 import time
 import urllib.error
@@ -122,6 +123,43 @@ def pick_random(lines: tuple[str, ...], previous: str | None) -> str:
     return random.choice(others or lines)
 
 
+def flatten_fortune(raw: str) -> str:
+    return " ".join(raw.split())
+
+
+def fortune_text(previous: str | None = None) -> str:
+    """Run fortune and return one line. Retries once if it repeats."""
+    text = ""
+    for _ in range(2):
+        text = flatten_fortune(run_fortune())
+        if text and text != previous:
+            return text
+    if not text:
+        raise RuntimeError("fortune returned nothing.")
+    return text
+
+
+def run_fortune() -> str:
+    try:
+        completed = subprocess.run(
+            ["fortune"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=8,
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError(
+            "fortune is not installed. On Debian or Ubuntu: sudo apt install fortune-mod"
+        ) from exc
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError("fortune did not finish.") from exc
+    if completed.returncode != 0:
+        detail = (completed.stderr or completed.stdout or "").strip()
+        raise RuntimeError(f"fortune failed ({completed.returncode}): {detail}")
+    return completed.stdout
+
+
 def next_rotation(now: datetime, minutes: int) -> datetime:
     local = now.astimezone().replace(second=0, microsecond=0)
     minute_of_day = local.hour * 60 + local.minute
@@ -214,6 +252,11 @@ def main() -> int:
         help="Quote files, one line each, pooled and chosen at random. Stay on your machine.",
     )
     parser.add_argument(
+        "--fortune",
+        action="store_true",
+        help="Show the output of the fortune command. Needs fortune on this machine.",
+    )
+    parser.add_argument(
         "--minutes",
         type=int,
         default=60,
@@ -244,7 +287,10 @@ def main() -> int:
     if args.minutes < 1:
         print("Minutes must be 1 or more.")
         return 1
-    lines = load_files(args.file) if args.file else QUOTES
+    if args.file and args.fortune:
+        print("Use either --file or --fortune, not both.")
+        return 1
+    lines = () if args.fortune else load_files(args.file) if args.file else QUOTES
     try:
         note = stop_session(host, token)
         for name in (
@@ -260,11 +306,12 @@ def main() -> int:
         previous = None
         while True:
             now = datetime.now().astimezone()
-            text = (
-                pick_random(lines, previous)
-                if args.file
-                else quote_for(now, lines, args.minutes)
-            )
+            if args.fortune:
+                text = fortune_text(previous)
+            elif args.file:
+                text = pick_random(lines, previous)
+            else:
+                text = quote_for(now, lines, args.minutes)
             previous = text
             nxt = next_rotation(now, args.minutes)
             show(host, token, text, args.speed)

@@ -87,6 +87,12 @@ Use your own lines instead. Put one quote per line. Blank lines and lines starti
 BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py --file my-lines.txt other-lines.txt --minutes 10
 ```
 
+Or show whatever `fortune` prints. The command has to be installed on the machine that runs the script. Each turn runs it again. A line break in the fortune becomes a space so it can scroll.
+
+```bash
+BUSYBAR_HOST=192.168.1.20 BUSYBAR_TOKEN='your-password' python3 quotes.py --fortune --minutes 15
+```
+
 Needs Python 3.
 
 ## Connect it to a desktop
